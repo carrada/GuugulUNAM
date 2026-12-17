@@ -2,7 +2,13 @@ import "dotenv/config"
 import path from "node:path"
 import express, { type Request, type Response } from "express"
 import { handleJoin } from "./handle-join.js"
-import { clientIp, leaderboardNavidad, startNavidad, submitNavidad } from "./navidad.js"
+import {
+  clientIp,
+  clientMeta,
+  leaderboardNavidad,
+  startNavidad,
+  submitNavidad,
+} from "./navidad.js"
 
 const app = express()
 const port = Number(process.env.PORT ?? 8787)
@@ -22,7 +28,11 @@ app.post("/api/navidad/start", async (req: Request, res: Response) => {
 })
 
 app.post("/api/navidad/submit", async (req: Request, res: Response) => {
-  const result = await submitNavidad(req.body, clientIp(req.headers, req.ip ?? "unknown"))
+  const result = await submitNavidad(
+    req.body,
+    clientIp(req.headers, req.ip ?? "unknown"),
+    clientMeta(req.headers),
+  )
   res.setHeader("Cache-Control", "no-store")
   res.status(result.status).json(result.json)
 })

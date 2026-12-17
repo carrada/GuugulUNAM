@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto"
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises"
 import path from "node:path"
+import type { ReplayAudit } from "./navidad-sim.js"
 
 export type LeaderRow = {
   player_name: string
@@ -24,6 +25,23 @@ export type StoredRecord = {
   rank: number
 }
 
+export type ScoreAuditInput = {
+  sessionId: string
+  playerName: string
+  contact: string
+  score: number
+  improved: boolean
+  elapsedSeconds: number
+  ratio: number | null
+  ticks: number
+  eventsCount: number
+  diedAtEnd: boolean
+  simVersion: number
+  audit: ReplayAudit
+  userAgent: string | null
+  country: string | null
+}
+
 export type NavidadStore = {
   createSession: () => Promise<{ id: string }>
   getSession: (id: string) => Promise<SessionPeek | null>
@@ -35,6 +53,7 @@ export type NavidadStore = {
     contact: string
     score: number
   }) => Promise<SavedScore>
+  saveAudit: (input: ScoreAuditInput) => Promise<void>
   top: (limit: number) => Promise<LeaderRow[]>
 }
 
@@ -53,7 +72,8 @@ type ScoreRow = {
   score: number
   createdAt: string
 }
-type FileDb = { sessions: SessionRow[]; scores: ScoreRow[] }
+type AuditRow = ScoreAuditInput & { id: string; createdAt: string }
+type FileDb = { sessions: SessionRow[]; scores: ScoreRow[]; audits: AuditRow[] }
 
 function quoteFilter(value: string) {
   // Las comillas tienen que llegar literales. Si se codifican como %22, PostgREST
@@ -177,6 +197,18 @@ class FileStore implements NavidadStore {
     })
   }
 
+  saveAudit(input: ScoreAuditInput) {
+    return exclusive(async () => {
+      const db = await this.read()
+      db.audits.push({
+        id: randomUUID(),
+        ...input,
+        createdAt: new Date().toISOString(),
+      })
+      await this.write(db)
+    })
+  }
+
   top(limit: number) {
     return exclusive(async () => {
       const db = await this.read()
@@ -198,9 +230,10 @@ class FileStore implements NavidadStore {
       return {
         sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
         scores: Array.isArray(parsed.scores) ? parsed.scores : [],
+        audits: Array.isArray(parsed.audits) ? parsed.audits : [],
       }
     } catch {
-      return { sessions: [], scores: [] }
+      return { sessions: [], scores: [], audits: [] }
     }
   }
 
@@ -323,6 +356,30 @@ class SupabaseStore implements NavidadStore {
       console.error("No se pudo calcular el puesto", error)
     }
     return { improved, best, rank }
+  }
+
+  async saveAudit(input: ScoreAuditInput) {
+    const res = await this.request("score_audits", {
+      method: "POST",
+      headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({
+        session_id: input.sessionId,
+        player_name: input.playerName,
+        contact: input.contact,
+        score: input.score,
+        improved: input.improved,
+        elapsed_seconds: Number(input.elapsedSeconds.toFixed(3)),
+        ratio: input.ratio,
+        ticks: input.ticks,
+        events_count: input.eventsCount,
+        died_at_end: input.diedAtEnd,
+        sim_version: input.simVersion,
+        audit: input.audit,
+        user_agent: input.userAgent,
+        country: input.country,
+      }),
+    })
+    if (!res.ok) throw new Error(`Supabase auditoría ${res.status}`)
   }
 
   async top(limit: number) {
@@ -461,6 +518,9 @@ class UnconfiguredStore implements NavidadStore {
     return Promise.reject(new LeaderboardNotConfigured())
   }
   saveScore(): Promise<SavedScore> {
+    return Promise.reject(new LeaderboardNotConfigured())
+  }
+  saveAudit(): Promise<void> {
     return Promise.reject(new LeaderboardNotConfigured())
   }
   top(): Promise<LeaderRow[]> {

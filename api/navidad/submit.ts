@@ -1,4 +1,4 @@
-import { clientIp, submitNavidad } from "../../server/navidad.js"
+import { clientIp, clientMeta, submitNavidad } from "../../server/navidad.js"
 
 type VercelRequest = {
   method?: string
@@ -29,6 +29,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     res.status(405).json({ error: "Método no permitido." })
     return
   }
-  const result = await submitNavidad(readJson(req.body), clientIp(req.headers))
+  const result = await submitNavidad(
+    readJson(req.body),
+    clientIp(req.headers),
+    clientMeta(req.headers),
+  )
   res.status(result.status).json(result.json)
 }

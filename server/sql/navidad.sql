@@ -35,11 +35,39 @@ create table if not exists public.leaderboard (
 create index if not exists leaderboard_score_idx
   on public.leaderboard (score desc, created_at asc);
 
+create table if not exists public.score_audits (
+  id uuid primary key default gen_random_uuid(),
+  session_id uuid not null,
+  player_name text not null,
+  contact text not null,
+  score integer not null,
+  improved boolean not null default false,
+  elapsed_seconds numeric(12, 3) not null,
+  ratio numeric(10, 2),
+  ticks integer not null,
+  events_count integer not null,
+  died_at_end boolean not null,
+  sim_version integer not null,
+  audit jsonb not null,
+  user_agent text,
+  country text,
+  created_at timestamptz not null default now(),
+  constraint score_audits_score_positive check (score > 0)
+);
+
+create index if not exists score_audits_score_idx
+  on public.score_audits (score desc, created_at desc);
+
+create index if not exists score_audits_contact_idx
+  on public.score_audits (contact, created_at desc);
+
 alter table public.game_sessions enable row level security;
 alter table public.leaderboard enable row level security;
+alter table public.score_audits enable row level security;
 
 -- Las tablas nuevas no entran solas a la Data API. Solo service_role,
 -- que es la clave secreta del servidor y omite RLS.
 grant usage on schema public to service_role;
 grant select, insert, update, delete on table public.game_sessions to service_role;
 grant select, insert, update, delete on table public.leaderboard to service_role;
+grant select, insert, delete on table public.score_audits to service_role;

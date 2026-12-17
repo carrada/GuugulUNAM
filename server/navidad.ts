@@ -34,6 +34,26 @@ const buckets = new Map<string, { count: number; reset: number }>()
 
 export type ApiResult = { status: number; json: Record<string, unknown> }
 
+export type SubmitMeta = {
+  userAgent?: string | null
+  country?: string | null
+}
+
+export function clientMeta(headers: {
+  [key: string]: string | string[] | undefined
+}): SubmitMeta {
+  const pick = (name: string, maxLen: number) => {
+    const raw = headers[name]
+    const value = (Array.isArray(raw) ? raw[0] : raw)?.trim()
+    if (!value) return null
+    return value.slice(0, maxLen)
+  }
+  return {
+    userAgent: pick("user-agent", 300),
+    country: pick("x-vercel-ip-country", 8),
+  }
+}
+
 export function clientIp(
   headers: { [key: string]: string | string[] | undefined },
   fallback = "unknown",
@@ -183,7 +203,11 @@ export async function startNavidad(ip: string): Promise<ApiResult> {
   }
 }
 
-export async function submitNavidad(body: unknown, ip: string): Promise<ApiResult> {
+export async function submitNavidad(
+  body: unknown,
+  ip: string,
+  meta: SubmitMeta = {},
+): Promise<ApiResult> {
   if (Date.now() >= CHALLENGE_CLOSES_AT) {
     return { status: 403, json: { error: CLOSED_MESSAGE } }
   }
@@ -338,6 +362,32 @@ export async function submitNavidad(body: unknown, ip: string): Promise<ApiResul
 
     try {
       const saved = await store.saveScore({ playerName, contact, score: verifiedScore })
+      let auditSaved = false
+      try {
+        await store.saveAudit({
+          sessionId,
+          playerName,
+          contact,
+          score: verifiedScore,
+          improved: saved.improved,
+          elapsedSeconds,
+          ratio,
+          ticks: verified.ticks,
+          eventsCount: verified.eventsCount,
+          diedAtEnd: verified.diedAtEnd,
+          simVersion: SIM_VERSION,
+          audit: verified.audit,
+          userAgent: meta.userAgent ?? null,
+          country: meta.country ?? null,
+        })
+        auditSaved = true
+      } catch (auditError) {
+        console.error("[navidad/audit]", {
+          sessionId,
+          score: verifiedScore,
+          error: errorDetail(auditError),
+        })
+      }
       console.info("[navidad/submit]", {
         sessionId,
         score: verifiedScore,
@@ -346,6 +396,7 @@ export async function submitNavidad(body: unknown, ip: string): Promise<ApiResul
         ticks: verified.ticks,
         eventsCount: verified.eventsCount,
         diedAtEnd: verified.diedAtEnd,
+        auditSaved,
         ...(verifiedScore > AUDIT_LOG_MIN_SCORE ? { audit: verified.audit } : {}),
         used: true,
         outcome: "saved",
