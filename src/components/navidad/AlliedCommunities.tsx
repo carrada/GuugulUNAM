@@ -148,6 +148,13 @@ const COMMUNITIES = [
     logo: "/lasquefacturan.png",
     background: "#d8b4fe",
   },
+  {
+    id: "girl-up-ingenieras",
+    name: "Girl Up Ingenieras",
+    url: "https://www.instagram.com/girlup_ingenieras",
+    logo: "/girlup-ingenieras.png",
+    background: "#ffffff",
+  },
 ]
 
 export function AlliedCommunities() {
