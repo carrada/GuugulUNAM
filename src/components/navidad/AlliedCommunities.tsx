@@ -155,6 +155,13 @@ const COMMUNITIES = [
     logo: "/girlup-ingenieras.png",
     background: "#ffffff",
   },
+  {
+    id: "awsug-ensenada",
+    name: "AWSUG Ensenada",
+    url: "https://www.instagram.com/awscommunityens",
+    logo: "/awsugensenada.png",
+    background: "#ffffff",
+  },
 ]
 
 export function AlliedCommunities() {
