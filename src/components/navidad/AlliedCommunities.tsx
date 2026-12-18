@@ -162,6 +162,20 @@ const COMMUNITIES = [
     logo: "/awsugensenada.png",
     background: "#ffffff",
   },
+  {
+    id: "siafi",
+    name: "SIAFI",
+    url: "https://www.instagram.com/unam.siafi",
+    logo: "/escudo-general-siafi.png",
+    background: "#ffffff",
+  },
+  {
+    id: "chicas-tech",
+    name: "Chicas Tech",
+    url: "https://www.instagram.com/chicas.tech",
+    logo: "/chicas-tech.png",
+    background: "#ffffff",
+  },
 ]
 
 export function AlliedCommunities() {
