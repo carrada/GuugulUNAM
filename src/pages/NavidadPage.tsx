@@ -238,41 +238,40 @@ export default function NavidadPage() {
             El lugar se toma de la tabla al cierre del reto, el 30 de diciembre a
             las 11:59 p.m.
           </p>
-          <ol className="mt-4 grid gap-2">
-            <li className="flex gap-3 rounded-2xl border border-black/8 bg-google-yellow/15 px-4 py-3">
-              <span className="w-16 shrink-0 font-sans text-sm font-semibold text-slate-700">
-                1.er
-              </span>
-              <p className="font-sans text-sm leading-relaxed text-slate-800">
-                Rompecabezas de Avengers: Doomsday de más de 1000 piezas, plantilla
-                completa de stickers de Google Cloud y gorro navideño.
-              </p>
+          <ol className="mt-4 grid gap-3">
+            <li className="rounded-2xl border border-black/8 bg-google-yellow/15 px-4 py-3.5">
+              <h3 className="font-sans text-sm font-semibold text-slate-900">
+                1.er lugar
+              </h3>
+              <ul className="mt-2 list-disc space-y-1 pl-5 font-sans text-sm leading-relaxed text-slate-800">
+                <li>Rompecabezas edición Avengers: Doomsday (1,000 piezas)</li>
+                <li>Libreta exclusiva de Estudiantes Embajadores de Google</li>
+                <li>Llavero oficial de Google / Estudiantes Embajadores</li>
+                <li>Stickers oficiales de Google</li>
+              </ul>
             </li>
-            <li className="flex gap-3 rounded-2xl border border-black/8 bg-slate-50 px-4 py-3">
-              <span className="w-16 shrink-0 font-sans text-sm font-semibold text-slate-700">
-                2.º
-              </span>
-              <p className="font-sans text-sm leading-relaxed text-slate-800">
-                Llavero exclusivo de Google Gemini y pin exclusivo de Estudiantes
-                Embajadores de Google.
-              </p>
+            <li className="rounded-2xl border border-black/8 bg-slate-50 px-4 py-3.5">
+              <h3 className="font-sans text-sm font-semibold text-slate-900">
+                2.º lugar
+              </h3>
+              <ul className="mt-2 list-disc space-y-1 pl-5 font-sans text-sm leading-relaxed text-slate-800">
+                <li>Funko Pop! sorpresa de Star Wars</li>
+                <li>Estuchera de Estudiantes Embajadores de Google</li>
+                <li>Pluma de Google Gemini</li>
+                <li>Llavero de Estudiantes Embajadores de Google</li>
+                <li>Stickers oficiales de Google</li>
+              </ul>
             </li>
-            <li className="flex gap-3 rounded-2xl border border-black/8 bg-google-green/10 px-4 py-3">
-              <span className="w-16 shrink-0 font-sans text-sm font-semibold text-slate-700">
-                3.er
-              </span>
-              <p className="font-sans text-sm leading-relaxed text-slate-800">
-                Set de stickers exclusivos de Google Cloud Summit y llavero exclusivo
-                de Estudiantes Embajadores de Google.
-              </p>
-            </li>
-            <li className="flex gap-3 rounded-2xl border border-black/8 px-4 py-3">
-              <span className="w-16 shrink-0 font-sans text-sm font-semibold text-slate-700">
-                4.º–8.º
-              </span>
-              <p className="font-sans text-sm leading-relaxed text-slate-800">
-                Llavero exclusivo de Estudiantes Embajadores de Google.
-              </p>
+            <li className="rounded-2xl border border-black/8 bg-google-green/10 px-4 py-3.5">
+              <h3 className="font-sans text-sm font-semibold text-slate-900">
+                3.er lugar
+              </h3>
+              <ul className="mt-2 list-disc space-y-1 pl-5 font-sans text-sm leading-relaxed text-slate-800">
+                <li>Ajedrez clásico mini (táctica y estrategia)</li>
+                <li>Lápiz de Google Gemini con goma</li>
+                <li>Llavero de Estudiantes Embajadores de Google</li>
+                <li>Stickers oficiales de Google</li>
+              </ul>
             </li>
           </ol>
         </section>
